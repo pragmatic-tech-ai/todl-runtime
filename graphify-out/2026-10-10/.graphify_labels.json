@@ -1,0 +1,19 @@
+{
+  "0": "ask.ts",
+  "1": "FakeStorage",
+  "2": "IStorage",
+  "3": "IDisposable",
+  "4": "service-provider.ts",
+  "5": "ServiceProvider",
+  "6": "IPropertyBag",
+  "7": "index.ts",
+  "8": "package.json",
+  "9": "CompositionError",
+  "10": "compilerOptions",
+  "11": "tsconfig.build.json",
+  "12": "AGENTS.md",
+  "13": "lazy-composition-activate.test.ts",
+  "14": "Observable",
+  "15": "ObservableCollection",
+  "19": "service-provider.test.ts"
+}

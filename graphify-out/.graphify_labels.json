@@ -1,0 +1,17 @@
+{
+  "0": "ask.ts",
+  "1": "FakeStorage",
+  "2": "IStorage",
+  "3": "IDisposable",
+  "4": "service-provider.ts",
+  "5": "LazyCompositionRoot",
+  "7": "index.ts",
+  "8": "package.json",
+  "9": "ServiceProvider",
+  "10": "compilerOptions",
+  "11": "tsconfig.build.json",
+  "12": "AGENTS.md",
+  "13": "lazy-composition-activate.test.ts",
+  "14": "ObservableCollection",
+  "19": "service-provider.test.ts"
+}
