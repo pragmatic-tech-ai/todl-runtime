@@ -27,6 +27,7 @@ export {
     isWatchableStorage,
 } from './storage/storage.js';
 export { FakeStorage } from './storage/fake-storage.js';
+export { ScopedStorage } from './storage/scoped-storage.js';
 // NodeFsStorage is Node-only (node:fs/promises); it lives in the `/node` subpath
 // entry (see ./node.ts), NOT this universal barrel — importing it here would pull
 // node:fs into browser bundles (Vite externalizes it to a stub, breaking the build).
