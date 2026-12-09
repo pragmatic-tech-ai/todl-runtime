@@ -90,6 +90,15 @@ export class ScopedStorage implements IStorage
         return path === ScopedStorage.EmptyPrefix ? this.prefix : this.prefix + ScopedStorage.Separator + path
     }
 
+    // Inverse of Prefixed for outbound paths: strip the scope prefix on a segment
+    // boundary; a path not under the prefix is left unchanged.
+    private Unprefixed(path: string): string
+    {
+        if (path === this.prefix) return ScopedStorage.EmptyPrefix
+        const under = this.prefix + ScopedStorage.Separator
+        return path.startsWith(under) ? path.slice(under.length) : path
+    }
+
     // Expose each optional capability on this instance iff the inner storage has it.
     private AttachCapabilities(): void
     {
@@ -98,7 +107,7 @@ export class ScopedStorage implements IStorage
         if (isWatchableStorage(inner))
         {
             target[ScopedStorage.WatchKey] = (path: string, sink: (change: FileChange) => void): (() => void) =>
-                inner.Watch(this.Prefixed(path), sink)
+                inner.Watch(this.Prefixed(path), (change) => sink({ ...change, Path: this.Unprefixed(change.Path) }))
         }
         if (isLocalFileAccess(inner))
         {

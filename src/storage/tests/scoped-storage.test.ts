@@ -4,7 +4,7 @@ import assert from 'node:assert/strict'
 import { FakeStorage } from '../fake-storage.js'
 import { ScopedStorage } from '../scoped-storage.js'
 import {
-    isLocalFileAccess, isStatStorage, isWatchableStorage,
+    FileChangeKind, isLocalFileAccess, isStatStorage, isWatchableStorage,
     type FileChange, type FileStat, type IStorage, type StorageEntry,
 } from '../storage.js'
 
@@ -13,6 +13,7 @@ class CapabilityStub implements IStorage
 {
     public readonly Root = 'stub://root'
     public readonly Calls: string[] = []
+    public readonly Sinks: ((change: FileChange) => void)[] = []
 
     public ReadText(): Promise<string> { return Promise.resolve('') }
     public ReadBytes(): Promise<Uint8Array> { return Promise.resolve(new Uint8Array()) }
@@ -31,8 +32,9 @@ class CapabilityStub implements IStorage
         this.Calls.push(`stat:${path}`)
         return Promise.resolve({ IsDirectory: false, Ino: '1', Dev: 'd', Size: 0, MtimeMs: 0 })
     }
-    public Watch(path: string, _sink: (change: FileChange) => void): () => void
+    public Watch(path: string, sink: (change: FileChange) => void): () => void
     {
+        this.Sinks.push(sink)
         this.Calls.push(`watch:${path}`)
         return () => { this.Calls.push(`unwatch:${path}`) }
     }
@@ -128,4 +130,25 @@ test('only the capabilities the inner storage has are exposed', () => {
     assert.equal(isStatStorage(scoped), true)
     assert.equal(isWatchableStorage(scoped), true)
     assert.equal(isLocalFileAccess(scoped), false)
+})
+
+test('Watch strips the scope prefix from outbound change paths', () => {
+    const stub = new CapabilityStub()
+    const scoped = ScopedStorage.Of(stub, 'app')
+    assert.ok(isWatchableStorage(scoped))
+    const received: FileChange[] = []
+    scoped.Watch('', (c) => received.push(c))
+
+    const emit = (Path: string) => stub.Sinks[0]({ Kind: FileChangeKind.Added, Path, IsDirectory: true })
+    emit('app/x')
+    emit('app')
+    emit('application/y')
+
+    assert.deepEqual(received.map((c) => c.Path), ['x', '', 'application/y'])
+    assert.ok(received.every((c) => c.Kind === FileChangeKind.Added && c.IsDirectory))
+})
+
+test('nested scoping over a capable backend still reports capabilities', () => {
+    const nested = ScopedStorage.Of(ScopedStorage.Of(new CapabilityStub(), 'a'), 'b')
+    assert.ok(isWatchableStorage(nested) && isLocalFileAccess(nested) && isStatStorage(nested))
 })
