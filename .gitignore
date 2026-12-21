@@ -4,3 +4,6 @@ dist/
 
 # macOS Finder metadata
 .DS_Store
+
+# Graphify knowledge-graph artifacts — generated output, not source.
+graphify-out/
